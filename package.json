@@ -1,0 +1,32 @@
+{
+  "name": "webgrid-cdn",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "assets": "node scripts/generate-assets.mjs",
+    "manifest": "node scripts/generate-manifest.mjs",
+    "build:sdk": "npm run build -w @webgrid/sdk",
+    "build:gateway": "npm run build -w @webgrid/gateway",
+    "build:demo": "npm run build -w @webgrid/demo",
+    "build:protocol": "npm run build -w @webgrid/protocol",
+    "build": "npm run assets && npm run build:protocol && npm run build:sdk && npm run build:gateway && npm run manifest && npm run build:demo",
+    "start": "node scripts/serve.mjs",
+    "export:training": "node scripts/export-training.mjs",
+    "collect:random": "npm run build && node scripts/collect-random.mjs",
+    "train:peer": "WEBGRID_DB=.webgrid/collect-random.sqlite node scripts/export-training.mjs > .webgrid/collect-random.jsonl && .venv/bin/python scripts/train-peer.py",
+    "test": "npm run build:protocol && npm run test -w @webgrid/gateway && npm run test -w @webgrid/sdk",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm test && npm run build && npm run test:e2e",
+    "compare": "npm run build:protocol && npm run build:gateway && node scripts/compare-policies.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

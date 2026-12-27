@@ -1,0 +1,113 @@
+:root {
+  font-family: "Pretendard", "Noto Sans KR", sans-serif;
+  color: #142033;
+  background: #f4f7fb;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+button {
+  margin: 0 8px 8px 0;
+  padding: 8px 12px;
+}
+
+img {
+  max-width: 192px;
+  border: 1px solid #c9d4e5;
+  background: white;
+}
+
+pre {
+  background: #142033;
+  color: #e8eef8;
+  padding: 12px;
+  overflow: auto;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 1.1rem;
+}
+
+.log {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+  background: #142033;
+  color: #e8eef8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 108px 140px 1fr;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #24344c;
+}
+
+.log li[data-level="warn"] {
+  color: #ffd48a;
+}
+
+.log li[data-level="error"] {
+  color: #ffb4b4;
+}
+
+.log time {
+  color: #9db0c9;
+}
+
+.records li {
+  grid-template-columns: 80px 136px minmax(0, 1fr);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.records summary {
+  cursor: pointer;
+}
+
+.records details[open] summary {
+  color: #a5e4ff;
+}
+
+.records details div {
+  margin-top: 6px;
+  color: #bdd0e7;
+}
+
+@media (max-width: 620px) {
+  .records li {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .records details {
+    grid-column: 1 / -1;
+  }
+}
+
+.gateway-log li {
+  grid-template-columns: 108px 130px 1fr;
+}
+
+.state {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: #142033;
+  color: #e8eef8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}

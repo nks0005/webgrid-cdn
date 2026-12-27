@@ -1,0 +1,17 @@
+node_modules/
+.venv/
+.webgrid/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+apps/demo/public/webgrid-sw.js
+apps/demo/public/share/manifest.json
+apps/demo/public/share/*.bin
+apps/demo/public/share/*.png
+*.log
+.DS_Store
+__pycache__/
+*.pyc
