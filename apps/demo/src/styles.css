@@ -102,6 +102,108 @@ h2 {
   grid-template-columns: 108px 130px 1fr;
 }
 
+main.gallery-page {
+  max-width: 1200px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.gallery-grid figure {
+  margin: 0;
+  background: white;
+  border: 1px solid #c9d4e5;
+}
+
+.gallery-grid img,
+.gallery-grid .placeholder {
+  display: block;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 0;
+}
+
+.gallery-grid .placeholder {
+  display: grid;
+  place-items: center;
+  background: #e3e9f2;
+  color: #5b6b82;
+}
+
+.gallery-grid figure[data-state="받는 중"] .placeholder {
+  background: #d6e6ff;
+  color: #1d4fa3;
+}
+
+.gallery-grid figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #e3e9f2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.badge[data-source="peer"] {
+  background: #d3f5df;
+  color: #116b35;
+}
+
+.badge[data-source="cdn"],
+.badge[data-source="network"] {
+  background: #ffe7c7;
+  color: #8a4b00;
+}
+
+.badge[data-source="cache"] {
+  background: #dfe4ff;
+  color: #2c3a99;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.photo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: white;
+}
+
+.photo-table th,
+.photo-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #dde4ee;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.photo-table tr[data-source="peer"] td:nth-child(4) {
+  color: #116b35;
+  font-weight: 600;
+}
+
+.photo-table tr[data-source="cdn"] td:nth-child(4) {
+  color: #8a4b00;
+  font-weight: 600;
+}
+
 .state {
   margin: 12px 0 0;
   padding: 10px 12px;
