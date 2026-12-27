@@ -39,7 +39,7 @@ export async function connectionStats(
       ? stats.get(selectedId) as RTCIceCandidatePairStats | undefined
       : nominated.length === 1 ? nominated[0] : undefined;
     if (!pair?.localCandidateId || !pair.remoteCandidateId) return missing;
-    const seconds = pair.currentRoundTripTime;
+    const seconds = pair.currentRoundTripTime ?? Number.NaN;
     return {
       localType: iceType(stats.get(pair.localCandidateId)?.candidateType),
       remoteType: iceType(stats.get(pair.remoteCandidateId)?.candidateType),
@@ -167,6 +167,17 @@ async function waitForSendWindow(channel: RTCDataChannel, timeoutMs: number): Pr
     // Chrome can keep bufferedAmount frozen after the peer already received the queued bytes.
     if (Date.now() - lastChange >= 50) return;
   }
+}
+
+export function waitForClose(channel: RTCDataChannel, timeoutMs: number): Promise<void> {
+  if (channel.readyState === "closed") return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    channel.addEventListener("close", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 export async function receiveBuffer(

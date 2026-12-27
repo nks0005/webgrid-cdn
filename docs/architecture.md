@@ -27,7 +27,9 @@ Gateway는 파일 보유자를 찾고 전송 상대를 할당한다. **파일 �
 
 ## 현재 MVP 구현
 
-지금 동작하는 코드는 위 설계의 첫 구현이다. Gateway는 Node.js 단일 프로세스이고, 결정 기록은 SQLite `.webgrid/requests.sqlite`에 남긴다. 할당 정책은 규칙 또는 무작위이며, 예측 서비스는 아직 Gateway에 연결되어 있지 않다. 오프라인 비교는 `scripts/train-peer.py`가 맡는다. 송신은 `bufferedAmount`가 1,000,000바이트를 넘으면 기다리고, Chrome이 값을 고정한 채 멈추면 50ms 뒤 다음 조각을 보낸다.
+지금 동작하는 코드는 위 설계의 첫 구현이다. Gateway는 Node.js 단일 프로세스이고, 결정 기록은 SQLite `.webgrid/requests.sqlite`에 남긴다. 할당 정책은 규칙 또는 무작위이며, 예측 서비스는 아직 Gateway에 연결되어 있지 않다. 오프라인 비교는 `scripts/train-peer.py`가 맡는다. 송신은 `bufferedAmount`가 1,000,000바이트를 넘으면 기다리고, Chrome이 값을 고정한 채 멈추면 50ms 뒤 다음 조각을 보낸다. `bufferedAmount`가 0이어도 SCTP가 아직 상대에게 넘기지 못한 바이트가 남을 수 있어, 송신자는 수신자가 검증 후 채널을 닫을 때까지(최대 12초) 기다린 뒤 연결을 닫는다. 기다리지 않고 닫던 때는 2.6MB 사진이 1.7~1.9MB만 도착하고 `channel-error`로 끊겼다. 오래 살아 있는 SW가 이전 빌드의 매니페스트를 쓰지 않도록, 페이지는 참여할 때 SW에 매니페스트를 다시 읽게 한다.
+
+공유 경로는 `startWebGrid`의 `shareDir`(기본 `/share/`)로 정하고, SW는 등록 주소의 `?share=` 값으로 같은 경로를 받는다. `webgrid` 패키지의 `webgrid build`가 SW 복사와 매니페스트 생성을, `webgrid gateway`가 Gateway 실행을 맡는다.
 
 SDK의 `iceServers` 기본값은 Google 공개 STUN `stun:stun.l.google.com:19302`이고, 데모는 `?stun=` 쿼리로 다른 STUN 서버를 지정할 수 있다. Chrome은 host 후보를 mDNS 이름으로 가리고, 카메라 권한이 없는 페이지에서는 기본 경로 인터페이스만 쓴다. 그래서 STUN 없이는 서로 다른 NAT 뒤의 브라우저끼리 연결 가능한 후보가 생기지 않는다. 2026-12-27 VM(NAT 뒤)과 Windows(공인 IP) Chrome 사이 1MiB 전송은 STUN 없이 양방향 `receive-timeout`이었고, `stun:stun.l.google.com:19302`를 주자 양방향 `srflx` 경로로 성공했다. STUN 서버는 접속한 브라우저의 공인 주소를 본다.
 

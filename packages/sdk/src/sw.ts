@@ -5,12 +5,14 @@ import { matchesManifest } from "./hash.js";
 declare const self: ServiceWorkerGlobalScope;
 
 const PAGE_TIMEOUT_MS = 20_000;
+const SHARE_DIR = new URL(self.location.href).searchParams.get("share") ?? "/share/";
+const MANIFEST_URL = `${SHARE_DIR}manifest.json`;
 
 let manifestPromise: Promise<Manifest> | null = null;
 
 function loadManifest(): Promise<Manifest> {
   if (!manifestPromise) {
-    manifestPromise = fetch("/share/manifest.json", { cache: "no-store" }).then(
+    manifestPromise = fetch(MANIFEST_URL, { cache: "no-store" }).then(
       async (response) => {
         if (!response.ok) throw new Error("manifest-missing");
         return (await response.json()) as Manifest;
@@ -33,8 +35,8 @@ function eligible(request: Request): boolean {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return false;
   if (url.search) return false;
-  if (!url.pathname.startsWith("/share/")) return false;
-  if (url.pathname === "/share/manifest.json") return false;
+  if (!url.pathname.startsWith(SHARE_DIR)) return false;
+  if (url.pathname === MANIFEST_URL) return false;
   return true;
 }
 
@@ -164,6 +166,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data?.type === "claim") {
     event.waitUntil(self.clients.claim());
+    return;
+  }
+  if (event.data?.type === "manifest-reset") {
+    manifestPromise = null;
     return;
   }
   const port = event.ports[0];

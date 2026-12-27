@@ -16,6 +16,7 @@ import {
   PeerSession,
   receiveBuffer,
   sendBuffer,
+  waitForClose,
 } from "./webrtc.js";
 
 export interface WebGridLog {
@@ -27,6 +28,7 @@ export interface WebGridLog {
 
 export interface WebGridOptions {
   gatewayUrl: string;
+  shareDir?: string;
   maxUploadSlots?: number;
   iceServers?: RTCIceServer[];
   onLog?: (entry: WebGridLog) => void;
@@ -75,10 +77,11 @@ function waitForController(timeoutMs: number): Promise<void> {
   });
 }
 
-async function ensureController(): Promise<void> {
-  const registration = await navigator.serviceWorker.register("/webgrid-sw.js", {
-    scope: "/",
-  });
+async function ensureController(shareDir: string): Promise<void> {
+  const registration = await navigator.serviceWorker.register(
+    `/webgrid-sw.js?share=${encodeURIComponent(shareDir)}`,
+    { scope: "/" },
+  );
   await navigator.serviceWorker.ready;
   if (navigator.serviceWorker.controller) return;
   registration.active?.postMessage({ type: "claim" });
@@ -86,10 +89,13 @@ async function ensureController(): Promise<void> {
 }
 
 export async function startWebGrid(options: WebGridOptions): Promise<WebGridHandle> {
-  const manifest = (await fetch("/share/manifest.json", { cache: "no-store" }).then(
+  const shareDir = (options.shareDir ?? "/share/").replace(/\/?$/, "/");
+  const manifest = (await fetch(`${shareDir}manifest.json`, { cache: "no-store" }).then(
     (response) => response.json(),
   )) as Manifest;
-  await ensureController();
+  await ensureController(shareDir);
+  // A long-lived worker may still hold the manifest of a previous build.
+  navigator.serviceWorker.controller?.postMessage({ type: "manifest-reset" });
 
   const socket = new WebSocket(options.gatewayUrl);
   await new Promise<void>((resolve, reject) => {
@@ -292,6 +298,8 @@ export async function startWebGrid(options: WebGridOptions): Promise<WebGridHand
         // Same Chrome freeze as the send window: queued bytes may already be gone.
         if (Date.now() - lastChange >= 50) break;
       }
+      // An empty send buffer only means SCTP took the bytes; closing now can drop the tail.
+      await waitForClose(channel, 12_000);
       log("info", "send-done", `${buffer.byteLength}B`);
     } catch (cause) {
       const reason = failureCode(cause instanceof Error ? cause.message : null, "sender-failed");
