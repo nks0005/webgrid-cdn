@@ -28,6 +28,7 @@ export interface WebGridLog {
 export interface WebGridOptions {
   gatewayUrl: string;
   maxUploadSlots?: number;
+  iceServers?: RTCIceServer[];
   onLog?: (entry: WebGridLog) => void;
 }
 
@@ -230,8 +231,9 @@ export async function startWebGrid(options: WebGridOptions): Promise<WebGridHand
     });
     log("info", "send-accept", `reservation=${shortId(assigned.reservationId)}`);
     const object = objectById(assigned.objectId);
-    const session = new PeerSession((payload) =>
-      send({ type: "signal", reservationId: assigned.reservationId, payload }),
+    const session = new PeerSession(
+      (payload) => send({ type: "signal", reservationId: assigned.reservationId, payload }),
+      options.iceServers,
     );
     sessions.set(assigned.reservationId, session);
     session.pc.addEventListener("connectionstatechange", () => {
@@ -370,8 +372,9 @@ export async function startWebGrid(options: WebGridOptions): Promise<WebGridHand
     );
     let session: PeerSession | undefined;
     try {
-      session = new PeerSession((payload) =>
-        send({ type: "signal", reservationId: decision.reservationId, payload }),
+      session = new PeerSession(
+        (payload) => send({ type: "signal", reservationId: decision.reservationId, payload }),
+        options.iceServers,
       );
       sessions.set(decision.reservationId, session);
       const pc = session.pc;

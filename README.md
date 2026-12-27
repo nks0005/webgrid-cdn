@@ -37,7 +37,7 @@ npm run build
 npm start
 ```
 
-데모는 `http://127.0.0.1:4173`, Gateway는 `ws://127.0.0.1:8787`이다. 브라우저 두 개에서 각각 **참여**를 누른 뒤, 한쪽이 팩을 받고 다른 쪽이 같은 팩을 받으면 두 번째 결과의 출처가 `peer`여야 한다. 정책을 바꾸려면 `WEBGRID_POLICY=random npm start`로 다시 띄운다. 같은 후보 조건의 선택 분포는 `npm run compare`로 확인한다.
+데모는 `http://127.0.0.1:4173`, Gateway는 `ws://127.0.0.1:8787`이다. 브라우저 두 개에서 각각 **참여**를 누른 뒤, 한쪽이 팩을 받고 다른 쪽이 같은 팩을 받으면 두 번째 결과의 출처가 `peer`여야 한다. 정책을 바꾸려면 `WEBGRID_POLICY=random npm start`로 다시 띄운다. 같은 후보 조건의 선택 분포는 `npm run compare`로 확인한다. 서로 다른 네트워크의 기기끼리 연결하도록 SDK는 기본으로 Google 공개 STUN(`stun:stun.l.google.com:19302`)을 쓴다. 다른 STUN 서버는 `?stun=stun:host:port`로 지정한다.
 
 전체 확인:
 

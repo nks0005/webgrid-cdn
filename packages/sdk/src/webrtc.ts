@@ -51,13 +51,20 @@ export async function connectionStats(
   }
 }
 
+export const DEFAULT_ICE_SERVERS: RTCIceServer[] = [
+  { urls: "stun:stun.l.google.com:19302" },
+];
+
 export class PeerSession {
   readonly pc: RTCPeerConnection;
   private channel: RTCDataChannel | null = null;
   private readonly pendingIce: RTCIceCandidateInit[] = [];
 
-  constructor(private readonly sendSignal: SignalSender) {
-    this.pc = new RTCPeerConnection({ iceServers: [] });
+  constructor(
+    private readonly sendSignal: SignalSender,
+    iceServers: RTCIceServer[] = DEFAULT_ICE_SERVERS,
+  ) {
+    this.pc = new RTCPeerConnection({ iceServers });
     this.pc.addEventListener("icecandidate", (event) => {
       this.sendSignal({
         kind: "ice",

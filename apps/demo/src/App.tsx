@@ -14,6 +14,8 @@ const maxUploadSlots =
   Number.isInteger(slotsParam) && slotsParam >= 1 && slotsParam <= 8
     ? slotsParam
     : undefined;
+const stunUrl = pageParams.get("stun");
+const iceServers = stunUrl ? [{ urls: stunUrl }] : undefined;
 
 interface OriginLog {
   at: number;
@@ -261,7 +263,12 @@ export function App() {
   async function join() {
     setError("");
     try {
-      const next = await startWebGrid({ gatewayUrl, maxUploadSlots, onLog: appendLog });
+      const next = await startWebGrid({
+        gatewayUrl,
+        maxUploadSlots,
+        iceServers,
+        onLog: appendLog,
+      });
       setHandle(next);
       setStatus(`참여 중 ${next.sessionId.slice(0, 8)}`);
       await refreshOriginLogs();
