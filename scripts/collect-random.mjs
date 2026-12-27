@@ -7,7 +7,7 @@ const gatewayPort = Number(process.env.GATEWAY_PORT ?? 8789);
 const origin = `http://127.0.0.1:${originPort}`;
 const journalPath = process.env.WEBGRID_DB ?? ".webgrid/collect-random.sqlite";
 const groupsPath = process.env.WEBGRID_GROUPS ?? ".webgrid/collect-random-groups.json";
-const groups = Number(process.env.COLLECT_GROUPS ?? 12);
+const groups = Number(process.env.COLLECT_GROUPS ?? 18);
 const seed = Number(process.env.WEBGRID_SEED ?? 1);
 
 const scenarios = [
@@ -17,6 +17,9 @@ const scenarios = [
   { name: "equal-1m", slots: [2, 2], pack: "1m", concurrent: false, requests: 4 },
   { name: "cpu-1m", slots: [2, 2], pack: "1m", concurrent: false, requests: 4, throttle: "cpu" },
   { name: "net-1m", slots: [2, 2], pack: "1m", concurrent: false, requests: 4, throttle: "net" },
+  { name: "equal-4m", slots: [2, 2], pack: "4m", concurrent: false, requests: 4 },
+  { name: "cpu-4m", slots: [2, 2], pack: "4m", concurrent: false, requests: 4, throttle: "cpu" },
+  { name: "net-4m", slots: [2, 2], pack: "4m", concurrent: false, requests: 4, throttle: "net" },
 ];
 
 function sleep(ms) {
@@ -24,6 +27,7 @@ function sleep(ms) {
 }
 
 function packInfo(kind) {
+  if (kind === "4m") return { button: "load-pack-4m", url: "/share/pack-4m.bin" };
   return kind === "1m"
     ? { button: "load-pack-1m", url: "/share/pack-1m.bin" }
     : { button: "load-pack", url: "/share/pack-256k.bin" };

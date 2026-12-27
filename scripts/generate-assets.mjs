@@ -113,6 +113,7 @@ function pack(bytes, seed) {
 writeFileSync(join(shareDir, "mark.png"), png(96, 96));
 writeFileSync(join(shareDir, "pack-256k.bin"), pack(256 * 1024, 7));
 writeFileSync(join(shareDir, "pack-1m.bin"), pack(1024 * 1024, 13));
+writeFileSync(join(shareDir, "pack-4m.bin"), pack(4 * 1024 * 1024, 17));
 for (let index = 1; index <= 24; index += 1) {
   const name = `gallery-${String(index).padStart(2, "0")}.png`;
   writeFileSync(join(shareDir, name), photo(1280, 800, index));

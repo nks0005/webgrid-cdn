@@ -255,6 +255,13 @@ export function App() {
         1MiB 팩 받기
       </button>
       <button
+        data-testid="load-pack-4m"
+        onClick={() => void load("/share/pack-4m.bin")}
+        disabled={!handle}
+      >
+        4MiB 팩 받기
+      </button>
+      <button
         data-testid="clear-logs"
         onClick={() => setLogs([])}
         disabled={logs.length === 0}
